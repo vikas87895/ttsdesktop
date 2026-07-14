@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awaaz — Script se Audio Banao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1F3B;
+    --paper:#FBF6EE;
+    --panel:#FFFFFF;
+    --saffron:#E8871E;
+    --teal:#2A9D6F;
+    --line:#E6DFD1;
+    --muted:#6b6a75;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .hindi{font-family:'Noto Sans Devanagari','Inter',sans-serif;}
+  header{
+    padding:48px 24px 24px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--saffron);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Baloo 2',cursive;
+    font-size:clamp(32px,6vw,52px);
+    margin:0 0 8px;
+    line-height:1.05;
+  }
+  header p{
+    color:var(--muted);
+    max-width:520px;
+    margin:0 auto;
+    font-size:15px;
+  }
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:16px 20px 80px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:26px;
+    margin-bottom:20px;
+    box-shadow:0 1px 0 rgba(27,31,59,0.03);
+  }
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  textarea{
+    width:100%;
+    min-height:150px;
+    resize:vertical;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    font-size:16px;
+    font-family:'Noto Sans Devanagari','Inter',sans-serif;
+    background:#fffdfa;
+    color:var(--ink);
+  }
+  textarea:focus, select:focus, button:focus{
+    outline:2px solid var(--teal);
+    outline-offset:2px;
+  }
+  .row{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .field{flex:1;min-width:160px;}
+  select{
+    width:100%;
+    padding:11px 12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fffdfa;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .sliders{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:16px;
+    margin-top:18px;
+  }
+  .slider-box span{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+  input[type=range]{width:100%;accent-color:var(--teal);}
+  .count{
+    text-align:right;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+  .actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+  }
+  button{
+    border:none;
+    border-radius:10px;
+    padding:12px 20px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .primary{background:var(--ink);color:#fff;}
+  .primary:hover{background:#2a2f57;}
+  .secondary{background:#f0ece0;color:var(--ink);}
+  .secondary:hover{background:#e6e0d0;}
+  .danger{background:#fdecec;color:#b3352c;}
+  .danger:hover{background:#fadcdc;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .waveform{
+    height:60px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    margin-top:18px;
+  }
+  .bar{
+    width:5px;
+    height:8px;
+    background:var(--teal);
+    border-radius:3px;
+    transform-origin:center;
+    transition:height .12s ease;
+  }
+  .speaking .bar{animation:bounce 0.9s ease-in-out infinite;}
+  .bar:nth-child(2n){animation-delay:.1s;}
+  .bar:nth-child(3n){animation-delay:.2s;}
+  .bar:nth-child(4n){animation-delay:.3s;}
+  @keyframes bounce{
+    0%,100%{height:8px;}
+    50%{height:38px;}
+  }
+  .status{
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:10px;
+    min-height:18px;
+  }
+  .note{
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.55;
+    margin-top:4px;
+  }
+  .note b{color:var(--ink);}
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    padding:0 20px 40px;
+  }
+  a{color:var(--teal);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">100% Free · Browser Only · No API Key</div>
+  <h1>आवाज़ / Awaaz</h1>
+  <p>Apna script likho, Hindi ya Indian English mein Male ya Female voice mein sunwo, audio download karo aur GitHub Pages pe free hosting karo — koi backend, koi cost nahi.</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <label for="script">Script</label>
+    <textarea id="script" class="hindi" placeholder="Yahan apna script type karo... Hindi ya English, dono chalega.">Namaste! Yeh ek demo script hai jo Indian accent mein bola jayega.</textarea>
+    <div class="count"><span id="charCount">0</span> characters</div>
+
+    <div class="row">
+      <div class="field">
+        <label for="langSelect">Bhasha (Language)</label>
+        <select id="langSelect">
+          <option value="hi">Hindi</option>
+          <option value="en-in">English (India)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="genderSelect">Awaaz (Voice type)</label>
+        <select id="genderSelect">
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      </div>
+      <div class="field" style="flex:2;">
+        <label for="voiceSelect">Voice</label>
+        <select id="voiceSelect"></select>
+      </div>
+    </div>
+    <p class="note" style="margin-top:8px;">♀ / ♂ sirf ek andaza hai (browser gender confirm nahi karta) — jo voice sahi lage wahi list mein se chun lo.</p>
+
+    <div class="sliders">
+      <div class="slider-box">
+        <span>Speed <span id="rateVal">1.0</span></span>
+        <input type="range" id="rate" min="0.5" max="1.6" step="0.05" value="1">
+      </div>
+      <div class="slider-box">
+        <span>Pitch <span id="pitchVal">1.0</span></span>
+        <input type="range" id="pitch" min="0.5" max="1.8" step="0.05" value="1.1">
+      </div>
+      <div class="slider-box">
+        <span>Volume <span id="volVal">1.0</span></span>
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="1">
+      </div>
+    </div>
+
+    <div class="waveform" id="waveform">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    </div>
+    <div class="status" id="status">Ready — Play dabao</div>
+
+    <div class="actions">
+      <button class="primary" id="playBtn">▶ Play</button>
+      <button class="secondary" id="pauseBtn" disabled>⏸ Pause</button>
+      <button class="secondary" id="resumeBtn" disabled>⏵ Resume</button>
+      <button class="danger" id="stopBtn" disabled>⏹ Stop</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>🔊 Audio Download karo</label>
+
+    <div id="desktopRecordBox">
+      <p class="note">Yeh button dabate hi ek chhota popup khulega — usme <b>"Chrome Tab" → is tab ko chuno → "Share tab audio" ka checkbox zaroor tick karo</b> → Share dabao. Script khud play hoga aur khatam hote hi <b>.webm audio file</b> apne aap download ho jayegi.</p>
+      <div class="actions">
+        <button class="primary" id="recordBtn">⬇ Download Audio (.webm)</button>
+      </div>
+      <div class="status" id="recStatus"></div>
+    </div>
+
+    <div id="mobileRecordBox" style="display:none;">
+      <p class="note">Mobile browser (Chrome/Safari) is website ke andar se seedhe audio file save nahi karne dete — yeh browser ki hi limitation hai, kisi bhi free website ke liye. Lekin aapke phone ka <b>built-in screen recorder</b> use karke yeh kaam ho jayega, bilkul free:</p>
+      <p class="note">
+        <b>Android:</b> Quick Settings kholo (upar se do baar swipe) → <b>Screen Recorder</b> dabao → "Record audio" ON rakho → is page par wapas aake <b>▶ Play</b> dabao → khatam hone par recorder band karo. Video Gallery mein save ho jayega — audio isme se nikal sakte ho (jaise "Video to MP3" naam ki free app se) ya video hi bhej sakte ho.<br><br>
+        <b>iPhone:</b> Settings → Control Centre → <b>Screen Recording</b> add karo → Control Centre kholo, Screen Recording ke icon ko dabaye rakho → "Microphone Off" rakho (audio khud capture hoga) → Start → is page par <b>▶ Play</b> dabao → khatam hone par Control Centre se Stop karo. Photos app mein video mil jayega.
+      </p>
+      <p class="note">Chahte ho to yehi page apne <b>laptop/computer ke Chrome</b> mein khol ke seedha <b>.webm audio file</b> bhi download kar sakte ho — upar wala button wahan dikhega.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>GitHub Pages par free host kaise karo</label>
+    <p class="note">
+      1. GitHub par ek naya public repository banao (jaise <b>vizon-awaaz</b>).<br>
+      2. Yeh <b>index.html</b> file usme upload karo.<br>
+      3. Repo ke <b>Settings → Pages</b> mein jao, source "main branch / root" select karo aur Save karo.<br>
+      4. Ek do minute mein aapka link ready ho jayega: <b>https://username.github.io/vizon-awaaz/</b><br>
+      Koi coding, server ya payment ki zaroorat nahi — sab kuch free hai.
+    </p>
+  </div>
+
+</main>
+
+<footer>Made with the browser's built-in Web Speech API — voices device/browser par depend karti hain.</footer>
+
+<script>
+const scriptEl = document.getElementById('script');
+const charCount = document.getElementById('charCount');
+const langSelect = document.getElementById('langSelect');
+const genderSelect = document.getElementById('genderSelect');
+const voiceSelect = document.getElementById('voiceSelect');
+const rate = document.getElementById('rate');
+const pitch = document.getElementById('pitch');
+const vol = document.getElementById('vol');
+const rateVal = document.getElementById('rateVal');
+const pitchVal = document.getElementById('pitchVal');
+const volVal = document.getElementById('volVal');
+const waveform = document.getElementById('waveform');
+const statusEl = document.getElementById('status');
+const playBtn = document.getElementById('playBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const stopBtn = document.getElementById('stopBtn');
+const recordBtn = document.getElementById('recordBtn');
+const recStatus = document.getElementById('recStatus');
+const desktopRecordBox = document.getElementById('desktopRecordBox');
+const mobileRecordBox = document.getElementById('mobileRecordBox');
+
+const canCaptureTabAudio = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+if (!canCaptureTabAudio){
+  desktopRecordBox.style.display = 'none';
+  mobileRecordBox.style.display = 'block';
+}
+
+let voices = [];
+let utterance = null;
+
+function updateCount(){ charCount.textContent = scriptEl.value.length; }
+scriptEl.addEventListener('input', updateCount);
+updateCount();
+
+[rate, pitch, vol].forEach(s => {
+  s.addEventListener('input', () => {
+    rateVal.textContent = Number(rate.value).toFixed(2);
+    pitchVal.textContent = Number(pitch.value).toFixed(2);
+    volVal.textContent = Number(vol.value).toFixed(2);
+  });
+});
+rateVal.textContent = rate.value;
+pitchVal.textContent = pitch.value;
+volVal.textContent = vol.value;
+
+// Heuristic name fragments — browsers/OS don't expose a real gender field,
+// so voices are guessed from common naming patterns across platforms.
+const femaleHints = ['female','heera','lekha','kalpana','veena','priya','swara','neerja','zira','samantha','susan','google हिन्दी','google uk english female','google us english','moira','tessa','karen'];
+const maleHints = ['male','ravi','hemant','prabhat','rishi','madhur','david','george','mark','daniel','arthur','fred','google uk english male','james','alex','rocko'];
+
+function detectedGender(name){
+  if (femaleHints.some(h => name.includes(h))) return 'female';
+  if (maleHints.some(h => name.includes(h))) return 'male';
+  return 'unknown';
+}
+
+function scoreVoice(v, wantGender){
+  const name = v.name.toLowerCase();
+  let score = 0;
+  if (v.lang.toLowerCase() === 'hi-in') score += 5;
+  if (v.lang.toLowerCase() === 'en-in') score += 4;
+  if (detectedGender(name) === wantGender) score += 6;
+  if (name.includes('india') || name.includes('hindi')) score += 2;
+  return score;
+}
+
+function populateVoices(){
+  voices = speechSynthesis.getVoices();
+  const lang = langSelect.value; // 'hi' or 'en-in'
+  const wantGender = genderSelect.value; // 'female' or 'male'
+  let filtered = voices.filter(v => v.lang.toLowerCase().startsWith(lang === 'hi' ? 'hi' : 'en-in'));
+
+  // fallback: if no en-IN voices exist on this device, show all english voices
+  if (lang === 'en-in' && filtered.length === 0){
+    filtered = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+  }
+  // fallback: if no hindi voices exist, show everything so user isn't stuck
+  if (lang === 'hi' && filtered.length === 0){
+    filtered = voices;
+  }
+
+  filtered.sort((a,b) => scoreVoice(b, wantGender) - scoreVoice(a, wantGender));
+
+  voiceSelect.innerHTML = '';
+  if (filtered.length === 0){
+    const opt = document.createElement('option');
+    opt.textContent = 'Koi voice nahi mili — browser refresh karo';
+    voiceSelect.appendChild(opt);
+    return;
+  }
+  filtered.forEach((v, i) => {
+    const g = detectedGender(v.name.toLowerCase());
+    const tag = g === 'female' ? '♀' : g === 'male' ? '♂' : '';
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    opt.textContent = `${tag} ${v.name} (${v.lang})`.trim();
+    voiceSelect.appendChild(opt);
+  });
+}
+
+speechSynthesis.onvoiceschanged = populateVoices;
+populateVoices();
+langSelect.addEventListener('change', populateVoices);
+genderSelect.addEventListener('change', populateVoices);
+
+function getSelectedVoice(){
+  return voices.find(v => v.name === voiceSelect.value);
+}
+
+function setStatus(text){ statusEl.textContent = text; }
+
+function resetButtons(){
+  playBtn.disabled = false;
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = true;
+  stopBtn.disabled = true;
+  waveform.classList.remove('speaking');
+}
+
+playBtn.addEventListener('click', () => {
+  const text = scriptEl.value.trim();
+  if (!text){ setStatus('Pehle script likho.'); return; }
+  speechSynthesis.cancel();
+
+  utterance = new SpeechSynthesisUtterance(text);
+  const v = getSelectedVoice();
+  if (v){ utterance.voice = v; utterance.lang = v.lang; }
+  else { utterance.lang = langSelect.value === 'hi' ? 'hi-IN' : 'en-IN'; }
+
+  utterance.rate = parseFloat(rate.value);
+  utterance.pitch = parseFloat(pitch.value);
+  utterance.volume = parseFloat(vol.value);
+
+  utterance.onstart = () => {
+    setStatus('Bol raha hai...');
+    waveform.classList.add('speaking');
+    playBtn.disabled = true;
+    pauseBtn.disabled = false;
+    resumeBtn.disabled = true;
+    stopBtn.disabled = false;
+  };
+  utterance.onend = () => { setStatus('Khatam ho gaya.'); resetButtons(); };
+  utterance.onerror = () => { setStatus('Kuch error aaya, dobara try karo.'); resetButtons(); };
+
+  speechSynthesis.speak(utterance);
+});
+
+pauseBtn.addEventListener('click', () => {
+  speechSynthesis.pause();
+  setStatus('Pause kiya gaya.');
+  waveform.classList.remove('speaking');
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = false;
+});
+
+resumeBtn.addEventListener('click', () => {
+  speechSynthesis.resume();
+  setStatus('Bol raha hai...');
+  waveform.classList.add('speaking');
+  pauseBtn.disabled = false;
+  resumeBtn.disabled = true;
+});
+
+stopBtn.addEventListener('click', () => {
+  speechSynthesis.cancel();
+  setStatus('Ruk gaya.');
+  resetButtons();
+});
+
+// Optional: record this tab's audio (Chrome) while it plays, then download as webm
+recordBtn.addEventListener('click', async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+    recStatus.textContent = 'Yeh browser tab-recording support nahi karta. Chrome desktop try karo.';
+    return;
+  }
+  try{
+    recStatus.textContent = 'Popup mein "This Tab" chuno aur "Share tab audio" zaroor tick karo...';
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    const audioTracks = stream.getAudioTracks();
+    if (audioTracks.length === 0){
+      recStatus.textContent = 'Audio share nahi hui. Dobara try karo aur "share audio" checkbox tick karo.';
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    const audioStream = new MediaStream(audioTracks);
+    const recorder = new MediaRecorder(audioStream);
+    const chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'awaaz-script.webm';
+      a.click();
+      recStatus.textContent = 'Download ho gaya: awaaz-script.webm';
+      stream.getTracks().forEach(t => t.stop());
+    };
+
+    recorder.start();
+    playBtn.click();
+    if (utterance){
+      utterance.addEventListener('end', () => { setTimeout(() => recorder.stop(), 300); });
+    }
+  } catch(err){
+    recStatus.textContent = 'Recording cancel ya fail ho gayi.';
+  }
+});
+</script>
+</body>
+</html>
